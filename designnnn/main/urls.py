@@ -12,4 +12,27 @@ urlpatterns = [
     ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("profile/", views.profile_view, name="profile"),
+    path("requests/create/", views.create_request_view, name="request_create"),
+    path(
+        "requests/<int:pk>/delete/",
+        views.delete_request_view,
+        name="request_delete",
+    ),
+    path("panel/", views.admin_panel_view, name="panelka_admina"),
+    path(
+        "panel/requests/<int:pk>/in-progress/",
+        views.take_in_progress_view,
+        name="request_in_progress",
+    ),
+    path(
+        "panel/requests/<int:pk>/complete/",
+        views.complete_request_view,
+        name="request_complete",
+    ),
+    path("panel/categories/add/", views.category_create_view, name="category_add"),
+    path(
+        "panel/categories/<int:pk>/delete/",
+        views.category_delete_view,
+        name="category_delete",
+    ),
 ]

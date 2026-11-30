@@ -1,0 +1,94 @@
+{% extends "main/base.html" %}
+
+{% block title %}Панель администратора — Design.pro{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-4">Панель администратора</h1>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 m-0">Категории заявок</h2>
+    <a href="{% url 'category_add' %}" class="btn btn-primary btn-sm">Добавить категорию</a>
+  </div>
+
+  <div class="mb-5">
+    {% if categories %}
+      <ul class="list-group">
+        {% for cat in categories %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ cat.name }}</span>
+            <a href="{% url 'category_delete' cat.pk %}" class="btn btn-outline-danger btn-sm">
+              Удалить
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">Категорий пока нет.</p>
+    {% endif %}
+  </div>
+
+  <h2 class="h5 mb-3">Все заявки пользователей</h2>
+
+  {% if all_requests %}
+    <div class="list-group">
+      {% for req in all_requests %}
+        <div class="list-group-item p-3 mb-3 border rounded">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div>
+              <h5 class="mb-1">{{ req.title }}</h5>
+              <p class="text-muted small mb-1">
+                Автор: <strong>{{ req.user.full_name|default:req.user.username }}</strong> |
+                Категория: <strong>{{ req.category.name }}</strong> |
+                Дата: <strong>{{ req.created_at|date:"d.m.Y H:i" }}</strong> |
+                Статус: <strong>{{ req.get_status_display }}</strong>
+              </p>
+              <p class="mb-2">{{ req.description }}</p>
+              {% if req.room_photo %}
+                <p class="small mb-2">
+                  Фото/план помещения:
+                  <a href="{{ req.room_photo.url }}" target="_blank">Открыть файл</a>
+                </p>
+              {% endif %}
+            </div>
+
+            {% if req.status == "new" %}
+              <div class="d-flex flex-column gap-2">
+                <a href="{% url 'request_in_progress' req.pk %}" class="btn btn-warning btn-sm">
+                  Принять в работу
+                </a>
+                <a href="{% url 'request_complete' req.pk %}" class="btn btn-success btn-sm">
+                  Выполнить
+                </a>
+              </div>
+            {% endif %}
+          </div>
+
+          {% if req.status == "in_progress" and req.admin_comment %}
+            <div class="alert alert-warning mt-2 mb-0">
+              <strong>Комментарий:</strong> {{ req.admin_comment }}
+            </div>
+          {% endif %}
+
+          {% if req.status == "done" and req.design_photo %}
+            <div class="mt-2">
+              <img
+                src="{{ req.design_photo.url }}"
+                alt="Дизайн для {{ req.title }}"
+                class="img-thumbnail"
+                style="max-width: 260px;"
+              />
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">Заявок пока нет.</p>
+  {% endif %}
+{% endblock %}
