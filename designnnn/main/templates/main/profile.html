@@ -1,0 +1,9 @@
+{% extends "main/base.html" %}
+
+{% block title %}Личный кабинет — Design.pro{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">Личный кабинет</h1>
+  <p>Здравствуйте, <strong>{{ user.full_name|default:user.username }}</strong>!</p>
+  <p class="text-muted">Здесь в следующей практической работе появятся ваши заявки.</p>
+{% endblock %}
